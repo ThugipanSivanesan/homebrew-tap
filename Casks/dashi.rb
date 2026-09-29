@@ -1,6 +1,6 @@
 cask "dashi" do
-  version "0.4.0"
-  sha256 "5fd0030f529b2959bdcefe384861ea50fcf5ce7473aa26ac1e471c9b11cf8783"
+  version "0.4.1"
+  sha256 "d7e4a3580a74f46fbe4bea59ebed63524caf5ae3ab6bee25034124f020841ad5"
 
   url "https://github.com/ThugipanSivanesan/Dashi/releases/download/v#{version}/Dashi-#{version}.zip"
   name "Dashi"
