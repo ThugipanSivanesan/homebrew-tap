@@ -33,6 +33,11 @@ jobs:
           mkdir -p "$(dirname "$TAP_DIR")"
           ln -sf "$GITHUB_WORKSPACE" "$TAP_DIR"
 
+      # Homebrew refuses to load casks from third-party taps until they are
+      # trusted, which fails `brew audit` below.
+      - name: Trust the tap
+        run: brew trust thugipansivanesan/tap
+
       - name: brew style
         run: brew style thugipansivanesan/tap
 
