@@ -26,9 +26,6 @@ xattr -dr com.apple.quarantine /Applications/Dashi.app
 (Or, the first time, right-click `Dashi.app` in Finder → **Open**.) This step
 disappears once the app is signed and notarized.
 
-> Note: older guides mention `brew install --no-quarantine`, but that flag was
-> removed in Homebrew 6. Use the `xattr` command above instead.
-
 ## Upgrade
 
 ```sh

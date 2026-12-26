@@ -7,10 +7,7 @@ cask "dashi" do
   desc "Menu-bar gauge for Claude and Codex subscription usage"
   homepage "https://github.com/ThugipanSivanesan/Dashi"
 
-  # Keep this false while builds are unsigned and Sparkle in-app updates are not
-  # yet configured: it lets `brew upgrade` pick up new versions from this tap.
-  # Flip to true once the app is notarized and Sparkle (SUPublicEDKey) is live,
-  # so Homebrew defers self-updates to Sparkle.
+  # Set to true when the app is notarized and Sparkle updates are live.
   auto_updates false
   depends_on macos: :sonoma
 
