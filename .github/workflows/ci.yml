@@ -1,8 +1,7 @@
 name: CI
 
-# PR-gated, plus push-to-main (the Dashi `bump-tap` bot commits version bumps
-# straight to main with no PR, so those bumps must be validated on push), plus a
-# weekly re-scan so newly-disclosed leaks/CVEs surface even with no new commits.
+# Push to main is included because Dashi's `bump-tap` job commits there with no PR. The weekly run
+# finds newly disclosed leaks.
 on:
   pull_request:
   push:
@@ -24,27 +23,19 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Make the checkout resolvable as a real tap so `brew style`/`brew audit`
-      # treat it as ThugipanSivanesan/tap rather than a loose file.
-      - name: Link repo into Homebrew as a tap
+      # Homebrew loads a cask only from a tap that is linked and trusted.
+      - name: Link and trust the tap
         run: |
           set -euo pipefail
           TAP_DIR="$(brew --repository)/Library/Taps/thugipansivanesan/homebrew-tap"
           mkdir -p "$(dirname "$TAP_DIR")"
           ln -sf "$GITHUB_WORKSPACE" "$TAP_DIR"
-
-      # Homebrew refuses to load casks from third-party taps until they are
-      # trusted, which fails `brew audit` below.
-      - name: Trust the tap
-        run: brew trust thugipansivanesan/tap
+          brew trust thugipansivanesan/tap
 
       - name: brew style
         run: brew style thugipansivanesan/tap
 
-      # --online verifies the download URL is reachable and the sha256 matches
-      # the published release asset. It also hits the GitHub API, which without
-      # a token falls back to the unauthenticated 60/hr limit shared across
-      # everything on the runner's IP — and that intermittently fails the audit.
+      # --online checks the download URL and its sha256. The token avoids GitHub's shared 60/hr limit.
       - name: brew audit (cask, online)
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -58,8 +49,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      # Pinned CLI binary, not the marketplace action (the action calls the
-      # GitHub API and 403s on fork/Dependabot PRs).
+      # The pinned CLI binary, because the marketplace action fails on fork and Dependabot PRs.
       - name: Install gitleaks
         run: |
           set -euo pipefail
